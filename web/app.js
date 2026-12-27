@@ -292,9 +292,12 @@ function onFiles() {
 $('start').onclick = () => go('upload');
 let reversePdfUrl = null;
 let reverseReadToken = 0;
+let recognizingPdf = false;
 $('start-reverse').onclick = () => go('reverse');
 $('reverse-back').onclick = () => go('welcome');
 $('reverse-pdf').onchange = () => {
+  reverseReadToken++;
+  $('recognize-pdf').disabled = recognizingPdf || !$('reverse-pdf').files.length;
   if (reversePdfUrl) URL.revokeObjectURL(reversePdfUrl);
   reversePdfUrl = null;
   const box = $('reverse-original');
@@ -309,6 +312,36 @@ $('reverse-pdf').onchange = () => {
     box.appendChild(frame);
   }
 };
+function showReverseResult(xml) {
+  const result = musicXmlToSolfa(xml);
+  $('reverse-text').value = result.text;
+  $('reverse-status').textContent = result.warnings.join(' ');
+  $('reverse-download').disabled = false;
+}
+$('recognize-pdf').onclick = async () => {
+  const file = $('reverse-pdf').files[0];
+  if (!file) return;
+  const token = ++reverseReadToken;
+  recognizingPdf = true;
+  $('recognize-pdf').disabled = true;
+  $('reverse-download').disabled = true;
+  $('reverse-text').value = '';
+  $('reverse-status').textContent = 'Recognising locally with Audiveris; this may take several minutes…';
+  try {
+    const response = await fetch('/api/recognize', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file });
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) throw new Error('Local recognition service unavailable. Start the app with npm run serve:omr.');
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `Recognition failed (${response.status}).`);
+    if (token === reverseReadToken) showReverseResult(result.xml);
+  } catch (e) {
+    if (token === reverseReadToken) $('reverse-status').textContent = `Could not recognise PDF: ${e.message}`;
+    log.error('reverse', e.message);
+  } finally {
+    recognizingPdf = false;
+    $('recognize-pdf').disabled = !$('reverse-pdf').files.length;
+  }
+};
 $('reverse-xml').onchange = async () => {
   const token = ++reverseReadToken;
   const file = $('reverse-xml').files[0];
@@ -319,10 +352,7 @@ $('reverse-xml').onchange = async () => {
   try {
     const input = await file.text();
     if (token !== reverseReadToken) return;
-    const result = musicXmlToSolfa(input);
-    $('reverse-text').value = result.text;
-    $('reverse-status').textContent = result.warnings.join(' ');
-    $('reverse-download').disabled = false;
+    showReverseResult(input);
   } catch (e) {
     if (token !== reverseReadToken) return;
     $('reverse-status').textContent = `Could not convert: ${e.message}`;

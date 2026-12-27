@@ -66,9 +66,9 @@
 
 <section class="step" id="step-reverse" hidden>
   <h2>Staff notation → solfa</h2>
-  <p>First recognise your PDF with <a href="https://audiveris.github.io/audiveris/" target="_blank" rel="noopener noreferrer">Audiveris</a> on your computer, review its notes, and export MusicXML. Audiveris normally exports a compressed <code>.mxl</code>: unzip it and select the score's <code>.xml</code> file, not <code>META-INF\container.xml</code>. This site does not recognise staff notation directly.</p>
+  <p>To recognise a PDF directly, install <a href="https://audiveris.github.io/audiveris/" target="_blank" rel="noopener noreferrer">Audiveris</a> and run this app locally using <code>npm run serve:omr</code>. Or import a reviewed MusicXML export below; Audiveris normally exports compressed <code>.mxl</code>, so unzip it and select the score's <code>.xml</code>, not <code>META-INF\container.xml</code>.</p>
   <p class="muted">Printed scores may contain recognition errors. Handwriting and scanned scores have not been verified. Only single-voice parts and supported rhythms and keys can be converted; review the result against the PDF.</p>
-  <div class="row"><label>Original PDF (optional, for comparison) <input id="reverse-pdf" type="file" accept="application/pdf,.pdf"></label></div>
+  <div class="row"><label>Staff PDF <input id="reverse-pdf" type="file" accept="application/pdf,.pdf"></label> <button id="recognize-pdf" disabled>Recognise PDF locally</button></div>
   <div class="row"><label>Recognised MusicXML <input id="reverse-xml" type="file" accept=".musicxml,.xml,application/xml,text/xml"></label></div>
   <div id="reverse-status" role="status"></div>
   <div class="panes">

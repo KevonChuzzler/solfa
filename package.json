@@ -4,6 +4,6 @@
   "description": "Convert Tonic Solfa (typed, PDF or photo) to MusicXML, fully client-side",
   "type": "module",
   "bin": { "solfa2xml": "cli.js" },
-  "scripts": { "test": "node --test \"test/*.test.js\"", "serve": "npx http-server -p 8080 ." },
+  "scripts": { "test": "node --test \"test/*.test.js\"", "serve": "npx http-server -p 8080 .", "serve:omr": "node server.js" },
   "devDependencies": { "@xmldom/xmldom": "^0.9.12" }
 }
