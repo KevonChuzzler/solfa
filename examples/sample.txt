@@ -1,0 +1,19 @@
+Title: Sample Hymn
+Composer: Traditional
+Doh = G
+Time: 3/4
+Tempo: 90
+
+# page 1
+S: | : : s, | d : d . r : m | m : - : r | d : - : - |
+w: A-ma-zing grace how sweet the sound
+A: | : : s, | s, : s, . s, : d | d : - : d | d : - : - |
+T: | : : s, | m, : m, . m, : s, | s, : - : s, | m, : - : - |
+B: | : : s, | d, : d, . d, : d, | d, : - : d, | d, : - : - |
+
+--- page 2 ---
+S: | m : m . r : m | s : - : - | l : - : s | d' : - : - ||
+w: that saved a wretch like me
+A: | d : d . d : d | d : - : - | f : - : d | m : - : - ||
+T: | s, : s, . s, : s, | s, : - : - | l, : - : s, | s, : - : - ||
+B: | d, : d, . d, : d, | d, : - : - | f, : - : d, | d, : - : - ||

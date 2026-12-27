@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonic Solfa → MusicXML</title>
+<style>
+  :root { --accent: #3b5bdb; --ink: #1c1f2a; --muted: #5d6475; --line: #dfe3ec; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; color: var(--ink); max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  header.brand { font-weight: 700; letter-spacing: .02em; color: var(--accent); margin-bottom: 1rem; }
+  [hidden] { display: none !important; }
+  .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: .75rem 0; }
+  .row.mid { justify-content: center; }
+  button { padding: .55rem 1.1rem; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .big { padding: .8rem 1.8rem; font-size: 1.1rem; }
+  .center { text-align: center; }
+  .hero { padding: 3.5rem 0 2rem; }
+  .hero h1 { font-size: 2.4rem; margin: 0 0 .5rem; }
+  .hero p.lead { font-size: 1.15rem; color: var(--muted); max-width: 40rem; margin: 0 auto 1.5rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 2rem 0; text-align: left; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+  .card b { display: block; margin-bottom: .25rem; }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: 14px; padding: 2.2rem 1rem; text-align: center; cursor: pointer; color: var(--muted); }
+  .drop.over, .drop:hover { border-color: var(--accent); color: var(--accent); }
+  .drop input { display: none; }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 760px) { .panes { grid-template-columns: 1fr; } }
+  .pane h3 { margin: 0 0 .4rem; font-size: 1rem; }
+  #original { width: 100%; height: 30rem; border: 1px solid var(--line); border-radius: 8px; overflow: auto; background: #fafafa; }
+  #original iframe, #original img { width: 100%; height: 100%; border: 0; object-fit: contain; }
+  textarea { width: 100%; height: 30rem; font: 14px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+  .player { border: 1px solid var(--line); border-radius: 12px; padding: .75rem 1rem; margin-top: 1rem; }
+  .player audio { width: 100%; }
+  .muted { color: var(--muted); }
+  #warnings, #dlwarnings { color: #a15c00; white-space: pre-wrap; max-height: 10rem; overflow: auto; }
+  #preview { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 1rem; }
+  .spinner { width: 56px; height: 56px; border: 6px solid var(--line); border-top-color: var(--accent); border-radius: 50%; margin: 4rem auto 1.5rem; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .steps { display: flex; gap: .5rem; justify-content: center; margin-bottom: 1rem; font-size: .85rem; color: var(--muted); }
+  .steps span { padding: .15rem .7rem; border-radius: 99px; border: 1px solid var(--line); }
+  .steps span.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  details { margin: 1.5rem 0 0; }
+</style>
+</head>
+<body>
+<header class="brand">♪ Solfa ↔ MusicXML</header>
+<div class="steps" id="steps" hidden>
+  <span data-s="upload">1 Upload</span><span data-s="download">2 Download</span><span data-s="thanks">3 Done</span>
+</div>
+
+<section class="step center hero" id="step-welcome">
+  <h1>Turn tonic solfa into sheet music files</h1>
+  <p class="lead">Upload a PDF or photo of a tonic solfa score, or paste typed solfa. We read every voice, build a MusicXML file you can open in MuseScore, Sibelius, Finale or Dorico, and let you hear it on piano first.</p>
+  <button class="primary big" id="start">Convert my music →</button>
+  <button class="big" id="start-reverse">Staff PDF → solfa</button>
+  <div class="cards">
+    <div class="card"><b>1. Upload</b>PDF (multi-page), photos or typed text. SATB or fewer voices.</div>
+    <div class="card"><b>2. Check</b>Compare the extracted text with your original and listen to each voice on piano.</div>
+    <div class="card"><b>3. Download</b>Get a MusicXML file, plus audio of all voices or any single voice.</div>
+  </div>
+  <p class="muted">Everything runs in your browser. Your files are never uploaded.</p>
+</section>
+
+<section class="step" id="step-reverse" hidden>
+  <h2>Staff notation → solfa</h2>
+  <p>First recognise your PDF with <a href="https://audiveris.github.io/audiveris/" target="_blank" rel="noopener noreferrer">Audiveris</a> on your computer, review its notes, and export MusicXML. Audiveris normally exports a compressed <code>.mxl</code>: unzip it and select the score's <code>.xml</code> file, not <code>META-INF\container.xml</code>. This site does not recognise staff notation directly.</p>
+  <p class="muted">Printed scores may contain recognition errors. Handwriting and scanned scores have not been verified. Only single-voice parts and supported rhythms and keys can be converted; review the result against the PDF.</p>
+  <div class="row"><label>Original PDF (optional, for comparison) <input id="reverse-pdf" type="file" accept="application/pdf,.pdf"></label></div>
+  <div class="row"><label>Recognised MusicXML <input id="reverse-xml" type="file" accept=".musicxml,.xml,application/xml,text/xml"></label></div>
+  <div id="reverse-status" role="status"></div>
+  <div class="panes">
+    <div class="pane"><h3>Original PDF</h3><div id="reverse-original" style="height:30rem;border:1px solid #dfe3ec"><p class="muted">Choose a PDF to compare.</p></div></div>
+    <div class="pane"><h3>Solfa <span class="muted">(review and correct)</span></h3><textarea id="reverse-text" spellcheck="false"></textarea></div>
+  </div>
+  <div class="row">
+    <button class="primary" id="reverse-download" disabled>Download solfa (.txt)</button>
+    <button id="reverse-edit">Use in solfa → MusicXML</button>
+    <button id="reverse-back">Back</button>
+  </div>
+</section>
+
+<section class="step" id="step-upload" hidden>
+  <h2>Upload your score</h2>
+  <label class="drop" id="drop">
+    <input id="files" type="file" accept="application/pdf,image/*" multiple>
+    <b>Click to choose</b> or drop PDF / image files here
+  </label>
+  <div class="row">
+    <label>Voices <select id="voices">
+      <option value="S">1 (S)</option>
+      <option value="S,A">2 (S, A)</option>
+      <option value="S,A,T,B" selected>4 (S, A, T, B)</option>
+    </select></label>
+    <span class="muted">(for photos only; PDFs are read automatically)</span>
+    <button id="sample">No file? Load a sample</button>
+    <span id="status" class="muted"></span>
+  </div>
+
+  <div class="panes">
+    <div class="pane"><h3>Your original</h3><div id="original"><p class="muted" style="padding:1rem">Your file will appear here.</p></div></div>
+    <div class="pane">
+      <h3>Extracted text <span class="muted">(you can correct it)</span></h3>
+      <textarea id="text" spellcheck="false" placeholder="Doh = G&#10;Time: 4/4&#10;Direction: Reverently&#10;S: | d : m | s : - |"></textarea>
+    </div>
+  </div>
+
+  <div class="player" id="audio" hidden>
+    <div class="row" style="margin-top:0">
+      <b>Listen (piano)</b>
+      <label>Voice <select id="voicepick"></select></label>
+      <label>Speed <select id="speed">
+        <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+      </select></label>
+      <label><input id="loop" type="checkbox"> Loop</label>
+      <span id="audiostatus" class="muted"></span>
+    </div>
+    <audio id="player" controls preload="auto"></audio>
+  </div>
+  <div id="warnings"></div>
+
+  <div class="row">
+    <button class="primary big" id="convert" disabled>Convert</button>
+    <span class="muted" id="hint">Upload a file or paste text to continue.</span>
+  </div>
+</section>
+
+<section class="step center" id="step-loading" hidden>
+  <div class="spinner"></div>
+  <h2 id="loadtitle">Converting…</h2>
+  <p class="muted" id="loadmsg">Building your MusicXML file.</p>
+</section>
+
+<section class="step" id="step-download" hidden>
+  <div class="center">
+    <h2>Your MusicXML is ready</h2>
+    <button class="primary big" id="download">⬇ Download .musicxml</button>
+    <p class="muted">Open it in MuseScore via File → Open.</p>
+  </div>
+  <div id="dlwarnings"></div>
+  <div class="row mid">
+    <button id="wav">Audio: all voices (.wav)</button>
+    <button id="wavall">Audio: every voice separately</button>
+    <button id="back">← Back to edit</button>
+  </div>
+  <div id="preview"></div>
+</section>
+
+<section class="step center hero" id="step-thanks" hidden>
+  <h1>Thank you! 🎶</h1>
+  <p class="lead">Your file has been downloaded. If the notes need a touch-up, open it in MuseScore and edit there.</p>
+  <button class="primary big" id="again">Convert another piece</button>
+  <p><button id="redownload">Download again</button></p>
+</section>
+
+<details open>
+  <summary>Log (event and audit trail)</summary>
+  <div class="row">
+    <label><input id="debug" type="checkbox"> Debug detail (per-line decisions, raw extracted text)</label>
+    <button id="savelog">Save log</button>
+    <button id="clearlog">Clear</button>
+  </div>
+  <pre id="log" style="max-height:16rem;overflow:auto;background:#f6f6f6;padding:.5rem;font-size:12px"></pre>
+  <small>The log stays in your browser. With debug on it contains the text extracted from your files, so review it before sharing.</small>
+</details>
+
+<details>
+  <summary>Text format</summary>
+  <pre>Title: My Hymn
+Doh = G            (or "Lah = E", "Key: Bb")
+Time: 4/4          Tempo: 90
+Direction: Reverently   (also rit., cresc., mf ...)
+S: | d : r . m | s : - |     beats ":" halves "." quarters "," hold "-" blank = rest
+d' high octave   d, low octave   fe/se/le sharps   ra/me/ta flats
+Octave T = -1      shift a voice by octaves (T and B default to -1)</pre>
+</details>
+
+<script type="module" src="./web/app.js"></script>
+</body>
+</html>
